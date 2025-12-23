@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auction Arena</title>
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600&family=Exo+2:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ec4899;
+            /* Pink */
+            --primary-dark: #be185d;
+            --accent: #22d3ee;
+            /* Cyan */
+            --teal: #14b8a6;
+            --bg-dark: #020617;
+            --panel-bg: rgba(15, 23, 42, 0.6);
+            --border: rgba(255, 255, 255, 0.1);
+            --gold: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #020617 100%);
+            color: white;
+            font-family: 'Exo 2', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 320px 1fr 300px;
+            /* Left Sidebar, Main, Right Sidebar */
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* UTILS */
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-strip {
+            padding: 10px 15px;
+            font-family: 'Teko', sans-serif;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pink-strip {
+            background: var(--primary);
+            color: white;
+        }
+
+        .teal-strip {
+            background: var(--teal);
+            color: white;
+        }
+
+        .blue-strip {
+            background: #3b82f6;
+            color: white;
+        }
+
+        /* LEFT SIDEBAR */
+        aside.left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin: 10px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-img {
+            width: 50px;
+            height: 50px;
+            /* Square/Circle */
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-info h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .stat-info p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .chip {
+            background: #06b6d4;
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-family: 'Teko';
+            font-size: 1.1rem;
+        }
+
+        /* RIGHT SIDEBAR */
+        aside.right-col {
+            height: 100%;
+        }
+
+        .purse-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .team-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .team-logo {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+        }
+
+        .team-name {
+            font-size: 0.9rem;
+            flex: 1;
+            color: #cbd5e1;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .team-purse {
+            color: var(--accent);
+            font-weight: bold;
+            font-family: 'Teko';
+            font-size: 1.2rem;
+        }
+
+        /* MAIN ARENA */
+        main.arena {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* HUD (Floating Top) */
+        .hud-top {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 10;
+        }
+
+        .team-info-pill {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--gold);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* PLAYER CARD (Center) */
+        .player-card-container {
+            margin-top: 60px;
+            /* Space for HUD */
+            position: relative;
+            width: 320px;
+            height: 440px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.5) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .p-flag {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 24px;
+        }
+
+        .p-role-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+        }
+
+        .p-image {
+            width: 100%;
+            height: 260px;
+            object-fit: contain;
+            margin-top: 20px;
+            filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.5));
+        }
+
+        .current-bid-box {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            margin-top: -30px;
+            /* Overlap image */
+            position: relative;
+            z-index: 5;
+            padding: 10px;
+            width: 80%;
+            margin-left: 10%;
+        }
+
+        .bid-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bid-val {
+            font-size: 2rem;
+            color: #fff;
+            font-family: 'Teko';
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        /* CONTROLS */
+        .paddle {
+            margin-top: 40px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-bid {
+            background: linear-gradient(to bottom, #1e293b, #0f172a);
+            border: 1px solid #334155;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-family: 'Teko';
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            min-width: 100px;
+            text-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 4px 0 #0f172a;
+        }
+
+        .btn-bid:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .btn-bid:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-bid:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        /* BOTTOM STATS */
+        .stats-row {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            min-width: 120px;
+        }
+
+        .sb-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            letter-spacing: 1px;
+        }
+
+        .sb-val {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* SQUAD MODAL */
+        #squadModal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ANIMATIONS */
+        @keyframes pulse-green {
+            0% {
+                box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(74, 222, 128, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+            }
+        }
+
+        .leading {
+            border-color: #4ade80;
+            animation: pulse-green 2s infinite;
+        }
+
+        /* WARNINGS */
+        .sold-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        @keyframes pulse-red {
+            from {
+                transform: scale(1);
+                text-shadow: 0 0 20px #ef4444;
+            }
+
+            to {
+                transform: scale(1.1);
+                text-shadow: 0 0 60px #ef4444, 0 0 100px #fca5a5;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="left-col">
+        <!-- Most Expensive -->
+        <div class="panel">
+            <div class="header-strip pink-strip">
+                <span>Most Expensive</span>
+                <span style="font-size:0.8rem">RECORD</span>
+            </div>
+            <div id="statMostExpensive" class="stat-card">
+                <div style="color: #64748b; font-style: italic;">No sales yet</div>
+            </div>
+        </div>
+
+        <!-- Last Sold -->
+        <div class="panel">
+            <div class="header-strip pink-strip">
+                <span>Last Sold</span>
+                <span style="font-size:0.8rem">RECENT</span>
+            </div>
+            <div id="statLastSold" class="stat-card">
+                <div style="color: #64748b; font-style: italic;">--</div>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: auto; border-color: #3b82f6;">
+            <button onclick="viewSquad()"
+                style="width:100%; background: none; border:none; color:#3b82f6; padding: 15px; font-weight:bold; cursor:pointer; text-transform: uppercase; letter-spacing: 1px;">
+                View My Squad ↗
+            </button>
+        </div>
+    </aside>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="right-col">
+        <div class="panel" style="height: 100%;">
+            <div class="header-strip teal-strip">
+                <span>Purse Remaining</span>
+                <i style="font-size:1rem">👛</i>
+            </div>
+            <div id="purseList" class="purse-list">
+                <!-- Data -->
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CENTER -->
+    <main class="arena">
+
+        <!-- HUD TOP -->
+        <div class="hud-top">
+            <!-- Left: Waiting Msg or Live -->
+            <div id="statusIndicator"
+                style="background:#ef4444; padding: 5px 15px; border-radius: 0 0 10px 0; font-weight:bold; font-size:0.8rem;">
+                ● LIVE
+            </div>
+
+            <!-- Right: My Team -->
+            <div class="team-info-pill">
+                <div style="text-align: right;">
+                    <div id="myTeamName" style="color: #94a3b8; font-size: 0.8rem; text-transform: uppercase;">MY TEAM
+                    </div>
+                    <div id="myPurseDisplay"
+                        style="color: #fff; font-family: 'Teko'; font-size: 1.5rem; line-height: 1;">-- CR</div>
+                </div>
+                <img id="myLogo" src="" style="width: 40px; height: 40px; object-fit: contain;">
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div id="waitingScreen" style="margin-top: 100px; text-align: center; display: block;">
+            <h1>WAITING FOR AUCTIONEER...</h1>
+            <p>The next player will appear here.</p>
+        </div>
+
+        <div id="activePlayer"
+            style="display: none; width: 100%; display: flex; flex-direction: column; align-items: center;">
+
+            <!-- Player Card -->
+            <div id="playerCard" class="player-card-container">
+                <div class="p-flag" id="pFlag">🏏</div>
+                <div class="p-role-icon" id="pRole">🏏</div>
+
+                <div style="display: flex; flex-direction: column; height: 100%;">
+                    <h2 id="pName" style="margin: 0; font-size: 1.8rem; line-height: 1.2;">--</h2>
+
+                    <img id="pImg" class="p-image" src="">
+
+                    <div class="current-bid-box" id="bidBox">
+                        <div class="bid-label">Current Bid</div>
+                        <div id="bidVal" class="bid-val">0 L</div>
+                        <div id="bidLeader" style="font-size: 0.7rem; color: #fbbf24; margin-top: 5px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Below -->
+            <div class="stats-row" id="pStats">
+                <!-- Injected -->
+            </div>
+
+            <!-- Bidding Controls -->
+            <div class="paddle" id="bidControls">
+                <button class="btn-bid" onclick="placeBid(0.2)">+ 20L</button>
+                <button class="btn-bid" onclick="placeBid(0.5)">+ 50L</button>
+                <button class="btn-bid" onclick="placeBid(1.0)">+ 1 CR</button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- MODAL -->
+    <div id="squadModal">
+        <div class="panel" style="width: 500px; max-height: 80vh; background: #0f172a;">
+            <div class="header-strip blue-strip">
+                <span>My Squared Players</span>
+                <span style="cursor:pointer;" onclick="closeSquad()">✕</span>
+            </div>
+            <div id="squadListContainer" style="padding: 20px; overflow-y: auto;"></div>
+            <div style="padding: 15px; border-top: 1px solid var(--border); text-align: right;">
+                <button onclick="downloadSquad()"
+                    style="background:var(--teal); border:none; color:#000; padding: 8px 16px; border-radius: 4px; font-weight:bold; cursor:pointer;">Download
+                    List</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOLD SCREEN -->
+    <div id="soldOverlay" class="sold-overlay">
+        <h1
+            style="font-size: 5rem; font-family: 'Teko'; color: var(--gold); margin: 0; text-shadow: 0 0 20px var(--gold);">
+            SOLD!</h1>
+        <div id="soldDetails" style="font-size: 1.5rem; margin-top: 20px;"></div>
+    </div>
+
+    <!-- WARNING OVERLAY -->
+    <div id="warningOverlay"
+        style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999; display:none; flex-direction:column; align-items:center; justify-content:center; background: radial-gradient(circle, rgba(220, 38, 38, 0.4) 0%, transparent 70%);">
+        <h1 id="warningText"
+            style="font-size: 8rem; font-family: 'Teko'; color: #fff; text-shadow: 0 0 50px #ef4444; margin:0; animation: pulse-red 0.5s infinite alternate;">
+            GOING TWICE...</h1>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>

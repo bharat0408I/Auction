@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - IPL Auction</title>
+    <link rel="stylesheet" href="css/admin_style.css">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h1>IPL MASTER CONTROL</h1>
+        <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 1rem;">
+            Logged in as: <span id="username" style="color: white; font-weight: bold;">--</span>
+        </div>
+        <div class="nav-item active" onclick="showTab('dashboard')">Dashboard</div>
+        <div class="nav-item" onclick="showTab('teams')">Teams</div>
+        <div class="nav-item" onclick="showTab('players')">Players</div>
+        <div class="nav-item" onclick="showTab('users')">Users</div>
+        <div style="margin-top: auto;">
+            <div class="nav-item" onclick="location.href='/'">Logout</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <!-- DASHBOARD (Auction Console) -->
+        <div id="dashboard" class="section active">
+            <h2 style="margin-top: 0;">Live Auction Console</h2>
+
+            <div class="card" style="border-top: 4px solid #2563eb;">
+                <label style="font-size: 0.9rem; color: #64748b;">ON THE BLOCK</label>
+                <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                    <select id="playerSelect" style="flex: 1; margin-bottom: 0;">
+                        <option value="">Select a Player...</option>
+                    </select>
+                    <button class="btn-primary" onclick="startAuction()">START ROUND</button>
+                    <button class="btn-ghost" onclick="resetRound()">RESET</button>
+                </div>
+            </div>
+
+            <!-- Active Auction Monitor -->
+            <div id="activeMonitor" class="card" style="display: none; background: #fffbeb; border: 1px solid #fcd34d;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h1 id="liveName" style="margin: 0; font-size: 2rem;">Player Name</h1>
+                        <div id="liveBase" style="color: #b45309;">Base: 2.0 Cr</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.9rem; color: #b45309;">CURRENT BID</div>
+                        <div id="liveBid" style="font-size: 2.5rem; font-weight: 800; color: #047857;">0 Cr</div>
+                        <div id="liveHolder">--</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center;">
+                    <button class="btn-ghost" style="background: #fef3c7;" onclick="sendWarning(1)">⚠ Going
+                        Once</button>
+                    <button class="btn-ghost" style="background: #fde68a;" onclick="sendWarning(2)">⚠⚠ Going
+                        Twice</button>
+                    <button class="btn-danger" onclick="sellPlayer('SOLD')">🔨 SOLD</button>
+                    <button class="btn-primary" style="background: #64748b;"
+                        onclick="sellPlayer('UNSOLD')">UNSOLD</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Activity Feed</h3>
+                <div id="auctionFeed"
+                    style="height: 150px; overflow-y: auto; font-family: monospace; font-size: 0.9rem; color: #334155;">
+                    <div>System ready...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TEAMS -->
+        <div id="teams" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Teams Management</h2>
+                <button class="btn-primary" onclick="document.getElementById('addTeamForm').style.display='block'">+ New
+                    Team</button>
+            </div>
+
+            <div id="addTeamForm" class="card" style="display: none;">
+                <h3>Add Team</h3>
+                <div class="grid-3">
+                    <input type="text" id="newTeamName" placeholder="Team Name (e.g. MI)">
+                    <input type="number" id="newTeamPurse" placeholder="Budget (Cr)">
+                    <input type="text" id="newTeamLogo" placeholder="Logo URL (Optional)">
+                </div>
+                <button class="btn-success" onclick="createTeam()">Save Team</button>
+                <button class="btn-ghost" onclick="this.parentElement.style.display='none'">Cancel</button>
+            </div>
+
+            <div id="teamsList" class="grid-3">
+                <!-- Teams Grid -->
+            </div>
+        </div>
+
+        <!-- PLAYERS -->
+        <div id="players" class="section">
+            <h2>Player Database</h2>
+
+            <div class="card">
+                <h3>Bulk Import</h3>
+                <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1rem;">
+                    Format: <code>Name, Category, BasePrice, ImageURL, Stats</code><br>
+                    Example: <code>Rohit, Batsman, 2.0, https://imgs.com/rohit.jpg, "Runs: 5000"</code>
+                </p>
+                <textarea id="csvInput" rows="3" placeholder="Paste CSV data here..."></textarea>
+                <button class="btn-primary" onclick="importPlayers()">Import Players</button>
+            </div>
+
+            <div class="card">
+                <h3>Roster</h3>
+                <button class="btn-ghost" style="margin-bottom: 1rem;" onclick="loadPlayers()">Refresh List</button>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Base</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="playersList">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- USERS -->
+        <div id="users" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>User Assignments</h2>
+                <button class="btn-danger" onclick="clearUsers()">⚠ Clear All Users</button>
+            </div>
+
+            <div class="card grid-3" style="margin-top: 1.5rem;">
+                <div>
+                    <label>Select User</label>
+                    <select id="userSelect"></select>
+                </div>
+                <div>
+                    <label>Assign Team</label>
+                    <select id="teamSelect"></select>
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <button class="btn-primary" onclick="assignUser()" style="width: 100%;">Assign</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div id="usersList">
+                    <!-- List -->
+                </div>
+            </div>
+
+            <!-- Edit Team Modal -->
+            <div id="editTeamModal"
+                style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+                <div class="card" style="width: 400px;">
+                    <h3>Edit Team</h3>
+                    <input type="hidden" id="editTeamId">
+                    <label>Name</label>
+                    <input type="text" id="editTeamName">
+                    <label>Total Purse</label>
+                    <input type="number" id="editTeamPurse">
+                    <label>Logo URL</label>
+                    <input type="text" id="editTeamLogo">
+                    <div style="display:flex; gap:1rem; margin-top:1rem;">
+                        <button class="btn-primary" onclick="submitEditTeam()">Save</button>
+                        <button class="btn-ghost"
+                            onclick="document.getElementById('editTeamModal').style.display='none'">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Player Modal -->
+            <div id="editPlayerModal"
+                style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+                <div class="card" style="width: 400px; max-height: 90vh; overflow-y: auto;">
+                    <h3>Edit Player</h3>
+                    <input type="hidden" id="editPlayerId">
+                    <label>Name</label>
+                    <input type="text" id="editPlayerName">
+                    <label>Category</label>
+                    <input type="text" id="editPlayerCat">
+                    <label>Base Price</label>
+                    <input type="number" id="editPlayerBase">
+                    <label>Image URL</label>
+                    <input type="text" id="editPlayerImg">
+                    <label>Stats</label>
+                    <textarea id="editPlayerStats" rows="3"></textarea>
+                    <div style="display:flex; gap:1rem; margin-top:1rem;">
+                        <button class="btn-primary" onclick="submitEditPlayer()">Save</button>
+                        <button class="btn-ghost"
+                            onclick="document.getElementById('editPlayerModal').style.display='none'">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // Simple Tab Logic
+        function showTab(id) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
