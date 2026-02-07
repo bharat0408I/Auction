@@ -284,6 +284,13 @@ async function deletePlayer(id) {
     }
 }
 
+async function clearPlayers() {
+    if (confirm("DANGER: Delete ALL players? This action cannot be undone.")) {
+        await fetch('/api/admin/players/clear', { method: 'POST' });
+        loadPlayers();
+    }
+}
+
 async function importPlayers() {
     const csv = document.getElementById('csvInput').value;
     if (!csv) return alert("No CSV");
@@ -331,7 +338,7 @@ function resetRound() {
 }
 
 function sellPlayer(type) {
-    if (confirm(`Confirm ${type}?`)) socket.emit('admin_sell_player');
+    if (confirm(`Confirm ${type}?`)) socket.emit('admin_sell_player', type);
 }
 
 function sendWarning(level) {

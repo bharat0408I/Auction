@@ -67,8 +67,8 @@ socket.on('auction_update', (state) => {
     }
 });
 
-socket.on('player_sold', () => {
-    showSoldScreen();
+socket.on('player_sold', (data) => {
+    showSoldScreen(data);
     setTimeout(() => {
         refreshStats();
         loadTeamInfo(); // Update my purse immediately
@@ -127,7 +127,19 @@ function renderArena(state) {
         if (p.stats) renderStats(p.stats);
 
         // Bid Info
-        document.getElementById('bidVal').textContent = state.currentBid + " CR";
+        // Bid Info
+        const bidParams = document.getElementById('bidVal');
+        const oldVal = bidParams.textContent;
+        const newVal = state.currentBid + " CR";
+
+        if (oldVal !== newVal) {
+            bidParams.textContent = newVal;
+            const bidBox = document.getElementById('bidBox');
+            // Trigger reflow
+            bidBox.classList.remove('flash-bid');
+            void bidBox.offsetWidth;
+            bidBox.classList.add('flash-bid');
+        }
 
         // Leader
         const leaderDiv = document.getElementById('bidLeader');
@@ -156,22 +168,47 @@ function renderArena(state) {
     }
 }
 
-function showSoldScreen() {
+function showSoldScreen(data) {
     const sold = document.getElementById('soldOverlay');
     const detail = document.getElementById('soldDetails');
-    const state = currentAuction;
+    // Use data if available (new logic), fallback to currentAuction state (old logic safety)
+    const isSold = data ? (data.result === 'SOLD') : (currentAuction && currentAuction.currentBidder);
 
     sold.style.display = 'flex';
-    if (state.currentBidder) {
-        detail.innerHTML = `<div>Sold to <span style="color:#22d3ee">${state.currentBidder.teamName}</span></div>
-                            <div style="font-size:2rem; font-family:'Teko'; color:white;">${state.currentBid} CR</div>`;
+
+    if (isSold) {
+        // SOLD UI
+        const teamName = data ? data.bidder.teamName : currentAuction.currentBidder.teamName;
+        const price = data ? data.price : currentAuction.currentBid;
+
+        detail.innerHTML = `
+            <div>Sold to <span style="color:#22d3ee">${teamName}</span></div>
+            <div class="slam-text" style="font-size:4rem; font-family:'Teko'; color:white; margin-top:20px; text-shadow: 0 0 20px rgba(34, 211, 238, 0.5);">${price} CR</div>
+        `;
+
+        // Trigger Confetti
+        if (window.confetti) {
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ef4444', '#22d3ee', '#fbbf24']
+            });
+        }
     } else {
-        detail.textContent = "UNSOLD";
+        // UNSOLD UI - BIG RED TEXT
+        detail.innerHTML = `
+            <div style="font-size:5rem; font-weight:bold; color:#ef4444; font-family:'Teko'; text-shadow: 0 0 30px rgba(239, 68, 68, 0.6); letter-spacing: 2px;">
+                UNSOLD
+            </div>
+        `;
     }
 
     setTimeout(() => {
         sold.style.display = 'none';
-    }, 4000);
+        // Clear text to prevent flicker on next show
+        detail.innerHTML = '';
+    }, 3500);
 }
 
 function renderStats(statsStr) {
@@ -209,7 +246,7 @@ function disableControls(bool) {
 // ACTIONS
 function placeBid(increment) {
     if (!currentAuction || !myTeam) return;
-    const nextBid = (currentAuction.currentBid + increment).toFixed(2);
+    const nextBid = (parseFloat(currentAuction.currentBid) + increment).toFixed(2);
 
     if (parseFloat(nextBid) > myTeam.remaining_purse) {
         alert("Insufficient Purse!");
@@ -251,6 +288,19 @@ async function refreshStats() {
                 </div>
                 <div class="chip" style="margin-left:auto;">${p.sold_price} CR</div>
             `;
+        }
+
+        // Ticker
+        if (data.recentBuys && data.recentBuys.length > 0) {
+            const tick = document.getElementById('recentBuysTicker');
+            tick.innerHTML = data.recentBuys.map(b =>
+                `<div class="ticker-item">
+                    <span style="color:#22d3ee">${b.name}</span> 
+                    <span style="color:#94a3b8">sold to</span>
+                    <span style="color:#fbbf24">${b.team_name}</span>
+                    <span class="t-price">${b.sold_price} CR</span>
+                </div>`
+            ).join('');
         }
     }
 }

@@ -1,11 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IPL Auction</title>
+    <title>IPL Mega Auction 2025</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --primary: #f59e0b;
+            /* Amber 500 */
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-container {
+            text-align: center;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 4rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1s ease-out;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        h1 {
+            font-family: 'Teko', sans-serif;
+            font-size: 6rem;
+            margin: 0;
+            line-height: 1;
+            background: -webkit-linear-gradient(#fbbf24, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+        }
+
+        p {
+            font-size: 1.5rem;
+            color: #94a3b8;
+            margin: 1rem 0 3rem 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .btn-enter {
+            display: inline-block;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            font-family: 'Teko', sans-serif;
+            font-size: 2rem;
+            padding: 1rem 4rem;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-enter:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.5);
+        }
+
+        .footer {
+            margin-top: 2rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Particle Background (Pseudo) */
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 50%;
+            z-index: -1;
+            animation: float 10s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Auction Server Running</h1>
+
+    <!-- Floating Particles -->
+    <div class="particle" style="width: 100px; height: 100px; top: 100%; left: 10%; animation-duration: 15s;"></div>
+    <div class="particle"
+        style="width: 60px; height: 60px; top: 100%; left: 70%; animation-duration: 12s; animation-delay: 2s;"></div>
+    <div class="particle"
+        style="width: 150px; height: 150px; top: 100%; left: 40%; animation-duration: 20s; animation-delay: 5s;"></div>
+
+    <div class="hero-container">
+        <h1>NPL AUCTION</h1>
+        <p>Official Bidding Wars</p>
+
+        <a href="login.html" class="btn-enter">ENTER ARENA</a>
+
+    </div>
+
 </body>
+
 </html>

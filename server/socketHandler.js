@@ -105,7 +105,7 @@ module.exports = (io) => {
             });
         });
 
-        socket.on('admin_sell_player', () => {
+        socket.on('admin_sell_player', (type) => {
             getFullState((state) => {
                 if (state.status !== 'ACTIVE') return;
 
@@ -113,23 +113,48 @@ module.exports = (io) => {
                 const bidder = state.currentBidder;
                 const price = state.currentBid;
 
+                // If Admin manually clicked UNSOLD, trust them (Force Unsold)
+                // If Admin clicked SOLD, we MUST have a bidder.
+                const intent = type || (bidder ? 'SOLD' : 'UNSOLD'); // Fallback for old clients
+
                 db.serialize(() => {
-                    if (bidder) {
-                        // SOLD
+                    if (intent === 'SOLD') {
+                        if (!bidder) {
+                            // Admin clicked SOLD but no one bid. This is the bug the user saw.
+                            // We should NOT mark it unsold. We should warn.
+                            return io.emit('new_activity', `System Error: Cannot SELL ${player.name} - No Bids!`);
+                        }
+
+                        // Execute SOLD
                         db.run("UPDATE teams SET remaining_purse = remaining_purse - ? WHERE id = ?", [price, bidder.teamId]);
-                        db.run("UPDATE players SET status = 'SOLD', sold_to = ?, sold_price = ? WHERE id = ?", [bidder.teamId, price, player.id]);
+                        db.run("UPDATE players SET status = 'SOLD', sold_to = ?, sold_price = ?, sold_at = CURRENT_TIMESTAMP WHERE id = ?", [bidder.teamId, price, player.id]);
                         io.emit('new_activity', `${player.name} SOLD to ${bidder.teamName}!`);
+
+                        // Reset State
+                        db.run("UPDATE auction_state SET status = 'SOLD' WHERE id = 1", () => {
+                            getFullState(s => io.emit('auction_update', s));
+                            io.emit('player_sold', {
+                                result: 'SOLD',
+                                player: player,
+                                bidder: bidder,
+                                price: price
+                            });
+                        });
+
                     } else {
                         // UNSOLD
                         db.run("UPDATE players SET status = 'UNSOLD_PASSED' WHERE id = ?", [player.id]);
                         io.emit('new_activity', `${player.name} UNSOLD.`);
-                    }
 
-                    // Reset State
-                    db.run("UPDATE auction_state SET status = 'SOLD' WHERE id = 1", () => {
-                        getFullState(s => io.emit('auction_update', s));
-                        io.emit('player_sold', { playerId: player.id });
-                    });
+                        // Reset State - CRITICAL FIX: Clear winner/bid so frontend sees UNSOLD
+                        db.run("UPDATE auction_state SET status = 'SOLD', current_winning_team_id = NULL, current_bid_amount = 0 WHERE id = 1", () => {
+                            getFullState(s => io.emit('auction_update', s));
+                            io.emit('player_sold', {
+                                result: 'UNSOLD',
+                                player: player
+                            });
+                        });
+                    }
                 });
             });
         });

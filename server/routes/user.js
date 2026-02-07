@@ -81,11 +81,23 @@ router.get('/stats', (req, res) => {
                 FROM players p
                 LEFT JOIN teams t ON p.sold_to = t.id
                 WHERE p.status = 'SOLD'
-                ORDER BY p.id DESC
+                ORDER BY p.sold_at DESC
                 LIMIT 1
             `, (err2, row2) => {
                 if (!err2) stats.lastSold = row2;
-                res.json(stats);
+
+                // Recent Buys (Ticker)
+                db.all(`
+                    SELECT p.name, p.sold_price, t.name as team_name
+                    FROM players p
+                    JOIN teams t ON p.sold_to = t.id
+                    WHERE p.status = 'SOLD'
+                    ORDER BY p.sold_at DESC
+                    LIMIT 10
+                `, (err3, rows3) => {
+                    stats.recentBuys = rows3 || [];
+                    res.json(stats);
+                });
             });
         });
     });

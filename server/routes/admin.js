@@ -144,6 +144,23 @@ router.post('/players/delete', (req, res) => {
     });
 });
 
+// NEW: Clear All Players (and reset auction state)
+router.post('/players/clear', (req, res) => {
+    db.serialize(() => {
+        db.run("DELETE FROM players", (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+        });
+
+        // Reset Auction State to WAITING
+        db.run("UPDATE auction_state SET current_player_id = NULL, status = 'WAITING', current_bid_amount = 0, current_winning_team_id = NULL WHERE id = 1");
+
+        // Also clear bids if necessary? Maybe not standard, but safer for a full reset.
+        db.run("DELETE FROM bids");
+
+        res.json({ message: "All players deleted and auction state reset." });
+    });
+});
+
 // Import Players (Updated V2)
 router.post('/players/import', (req, res) => {
     const { csvData } = req.body;
